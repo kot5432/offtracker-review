@@ -1,0 +1,432 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>OffTracker - 記録の傾向</title>
+    <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; background: #f5f5f5; color: #333; font: 16px/1.6 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
+    main { max-width: 800px; margin: 0 auto; padding: 32px 20px; }
+    header, section { background: #fff; border-radius: 8px; box-shadow: 0 2px 4px #00000012; padding: 24px; margin-bottom: 18px; }
+    header { display: flex; justify-content: space-between; align-items: center; gap: 16px; }
+    h1 { margin: 0; font-size: 24px; }
+    h2 { margin: 0 0 10px; font-size: 19px; }
+    p { margin: 8px 0; }
+    .muted, .note { color: #626b76; font-size: 14px; }
+    .group { border-top: 1px solid #e5e7eb; margin-top: 18px; padding-top: 16px; }
+    .trend-criteria { margin-top: 18px; color: #626b76; font-size: 14px; }
+    .trend-criteria summary { cursor: pointer; text-decoration: underline; }
+    .group h3 { margin: 0 0 8px; font-size: 18px; }
+    .insight { margin: 12px 0; padding: 14px 16px; border-left: 4px solid #2563eb; background: #eff6ff; border-radius: 4px; }
+    .insight strong { display: block; margin-bottom: 4px; }
+    .table-scroll { overflow-x: auto; margin: 12px 0; }
+    table { width: 100%; border-collapse: collapse; background: white; }
+    th, td { padding: 9px 10px; border: 1px solid #dfe4ea; text-align: left; white-space: nowrap; }
+    .facts { display: flex; flex-wrap: wrap; gap: 8px 20px; margin: 8px 0; }
+    .facts span { color: #364152; }
+    .session { padding: 10px 0; border-top: 1px solid #eef0f2; }
+    .session:first-of-type { border-top: 0; }
+    .empty { padding: 18px; border-radius: 6px; background: #f8fafc; color: #586273; }
+    .note-form { margin-top: 16px; padding: 14px; background: #f8fafc; border-radius: 6px; }
+    .note-form label { display: block; font-weight: 600; margin-bottom: 6px; }
+    .note-form fieldset { border: 0; margin: 0 0 12px; padding: 0; }
+    .note-form legend { margin-bottom: 6px; font-weight: 600; }
+    .note-form .answer-option { display: block; margin: 5px 0; }
+    .note-form textarea { width: 100%; min-height: 78px; padding: 9px; border: 1px solid #cbd5e1; border-radius: 5px; font: inherit; resize: vertical; }
+    .note-form button { margin-top: 8px; padding: 7px 12px; border: 0; border-radius: 5px; background: #1d4ed8; color: white; font: inherit; cursor: pointer; }
+    .note-status { margin-left: 8px; color: #526171; font-size: 14px; }
+    a { color: #1d4ed8; }
+    @media (max-width: 560px) { main { padding: 16px 12px; } header, section { padding: 18px; } header { align-items: flex-start; flex-direction: column; } }
+  </style>
+<link rel="stylesheet" href="app-ui.css">
+</head>
+<body class="page-trends" data-page="trends">
+  <main>
+    <header>
+      <div><h1>記録の傾向</h1></div>
+      <a href="home.html">ホームに戻る</a>
+    </header>
+    <section>
+      <h2>あなたの記録</h2>
+      <p class="muted">作業・活動と娯楽・休息を分けて、よくある行動を確認できます。</p>
+      <div id="purposeTypeTrends"><p class="empty">読み込み中…</p></div>
+    </section>
+    <p class="note">記録はアプリ・識別できたサービスと時間です。実際に何をしていたか、なぜそうなったかは記録だけでは分かりません。</p>
+  </main>
+  <script src="review/purpose-tags.js"></script>
+  <script src="review/duration-format.js"></script>
+  <script src="review/reflection-candidates.js"></script>
+  <script src="review/trends-metrics.js"></script>
+  <script>
+    const resultLabels = {
+      completed: '目的に沿って過ごせた',
+      mostly_completed: 'ほぼ目的に沿って過ごせた',
+      partially_completed: '一部、目的に沿って過ごせた',
+      minimal: '少し、目的に沿って過ごせた',
+      not_completed: '今回は目的に沿って過ごせなかった'
+    };
+    const activityLabels = {
+      programming: 'プログラミング', writing: '文書・資料作成', reading: '文書の閲覧',
+      research: 'Web閲覧', communication: 'コミュニケーション', other: 'その他のアプリ'
+    };
+    const purposeLabels = {
+      work: '作業・活動', leisure: '娯楽・休息',
+      learning: '勉強・学習', task: '課題・制作',
+      admin: '連絡・事務', other: 'その他', unknown: '未分類'
+    };
+    const minimumPurposeSessions = 5;
+    // Reserved labels used for explicit development validation; ordinary purpose words are not test markers.
+    const validationPurposePrefixes = ['【確認用・疑似データ】', '【実機検証】', '【実機検証・Classicレビュー】', '【動作確認・実記録】'];
+    function isValidationPurpose(purpose) {
+      return typeof purpose === 'string' && validationPurposePrefixes.some(prefix => purpose.startsWith(prefix));
+    }
+
+    function formatTime(totalSeconds) {
+      return OffTrackerDuration.formatDuration(totalSeconds);
+    }
+
+    const comparablePurposeCategories = new Set(['leisure', 'learning', 'task', 'admin', 'other']);
+
+    function sessionPurposeCategory(session) {
+      const category = session.reflection?.purpose_category_override || session.session.purpose_category;
+      return comparablePurposeCategories.has(category) ? category : null;
+    }
+
+    function addInsight(parent, heading, body, prompt) {
+      const box = document.createElement('div');
+      box.className = 'insight';
+      const title = document.createElement('strong');
+      title.textContent = heading;
+      const text = document.createElement('span');
+      text.textContent = body;
+      box.append(title, text);
+      if (prompt) {
+        const question = document.createElement('p');
+        question.className = 'muted';
+        question.textContent = prompt;
+        box.append(question);
+      }
+      parent.append(box);
+    }
+
+    const trendNoteStorageKey = 'offtracker.trendReflectionNotes';
+    const trendReturnStorageKey = 'offtracker.trends.return.v1';
+    let trendNotes = Object.create(null);
+    let trendNoteMode = 'unavailable';
+
+    async function loadTrendNotes() {
+      trendNoteMode = 'unavailable';
+      let legacy = null;
+      try {
+        const stored = JSON.parse(localStorage.getItem(trendNoteStorageKey) || '{}');
+        if (stored && typeof stored === 'object' && !Array.isArray(stored)) legacy = stored;
+      } catch {}
+      try {
+        const protectedNotes = await invokeWithTimeout('load_trend_notes', { legacy: legacy ?? {} });
+        trendNotes = Object.assign(Object.create(null), protectedNotes ?? legacy);
+        if (protectedNotes) trendNoteMode = 'protected';
+        else if (protectedNotes === null && legacy) trendNoteMode = 'legacy';
+        if (trendNoteMode === 'protected' && legacy && Object.keys(legacy).length) {
+          try { localStorage.removeItem(trendNoteStorageKey); } catch { /* Safe to retry without overwriting saved notes. */ }
+        }
+      } catch {
+        trendNotes = Object.create(null);
+      }
+    }
+
+    function renderPatternNote(parent, key) {
+      const form = document.createElement('form');
+      form.className = 'note-form'; form.dataset.noteKey=key;
+      const saved = trendNotes[key];
+      const savedNote = typeof saved === 'string' ? saved : typeof saved?.note === 'string' ? saved.note : '';
+      const label = document.createElement('label');
+      const id = `trend-note-${btoa(unescape(encodeURIComponent(key))).replace(/=/g, '')}`;
+      label.htmlFor = id;
+      label.textContent = 'この傾向について気づいたこと（任意）';
+      const textarea = document.createElement('textarea');
+      textarea.id = id;
+      textarea.placeholder = '例：調べた内容を文書に戻してまとめていた';
+      textarea.value = savedNote;
+      const button = document.createElement('button');
+      button.type = 'submit';
+      button.textContent = 'メモを保存';
+      const status = document.createElement('span');
+      status.className = 'note-status';
+      status.setAttribute('aria-live', 'polite');
+      button.disabled = trendNoteMode === 'unavailable';
+      if (button.disabled) status.textContent = 'メモを読み込めませんでした';
+      form.append(label, textarea, button, status);
+      form.addEventListener('submit', async event => {
+        event.preventDefault();
+        if (button.disabled) return;
+        button.disabled = true;
+        const note = textarea.value.trim();
+        try {
+          if (trendNoteMode === 'protected') {
+            await invokeWithTimeout('save_trend_note', { key, note });
+          } else {
+            const currentNotes = JSON.parse(localStorage.getItem(trendNoteStorageKey) || '{}');
+            localStorage.setItem(trendNoteStorageKey, JSON.stringify({ ...currentNotes, [key]: { choice: '', note } }));
+          }
+          trendNotes[key] = { choice: '', note };
+          status.textContent = 'このPCに保存しました';
+        } catch {
+          status.textContent = '保存できませんでした';
+        } finally {
+          button.disabled = false;
+        }
+      });
+      const details=document.createElement('details'); const summary=document.createElement('summary'); summary.textContent='気づきをメモする（任意）'; details.open=Boolean(savedNote.trim()); details.append(summary,form); parent.append(details);
+    }
+
+    function renderLegacyNotes(parent) {
+      const renderedKeys=new Set();
+      for(const form of parent.querySelectorAll?.(".note-form")||[]) if(form.dataset.noteKey) renderedKeys.add(form.dataset.noteKey);
+      try {
+        const old=Object.entries(trendNotes).filter(([key,value])=>!renderedKeys.has(key)&&(typeof value==='string'?value.trim():typeof value?.note==='string'&&value.note.trim()));
+        if(!old.length)return;
+        const legacy=document.createElement('details'),summary=document.createElement('summary');summary.textContent='以前の行動の流れに残したメモ';legacy.append(summary);
+        old.forEach(([key,value])=>{
+          if(key.startsWith('v3:')){try{const [scope,kind,name]=JSON.parse(key.slice(3));const text=document.createElement('p');text.textContent=name+' ／ '+(kind==='transition'?'切り替え':'利用')+'：'+(typeof value==='string'?value:value.note);legacy.append(text);return;}catch{}}
+          const [category,...parts]=key.replace(/^v2:/,'').split(':');const text=document.createElement('p');
+          const sequence=parts.join(':').split('>').map(type=>activityLabels[type]||type).join(' → ');
+          text.textContent=`${purposeLabels[category]||category}／${sequence||'旧形式のメモ'}：${typeof value==='string'?value:value.note}`;legacy.append(text);
+        });parent.append(legacy);
+      } catch(error){addInsight(parent,'以前のメモを読み込めませんでした','保存内容は変更していません。');}
+    }
+
+    function renderPurposeTypeTrends(sessions, excludedDemoCount = 0) {
+      const root = document.getElementById('purposeTypeTrends');
+      const scopeNotice = Object.assign(document.createElement('p'), {
+        className: 'muted',
+        textContent: `完了記録${sessions.length + excludedDemoCount}回（直近最大50回）のうち、通常記録は${sessions.length}回です。古い記録を追加して50回にすることはありません。`
+      });
+      const demoNotice = excludedDemoCount
+        ? Object.assign(document.createElement('p'), {
+            className: 'muted',
+            textContent: `取得した範囲の検証用セッション${excludedDemoCount}回は、集計から除外しています。対象は目的が${validationPurposePrefixes.join('、')}で始まる記録です。元の記録は履歴から確認できます。`
+          })
+        : null;
+      const groups = new Map();
+      const tagGroups = new Map();
+      sessions.forEach(detail => {
+        const mode = OffTrackerPurpose.mode(sessionPurposeCategory(detail));
+        {
+          if (!groups.has(mode)) groups.set(mode, []);
+          groups.get(mode).push(detail);
+        }
+        for (const tag of OffTrackerPurpose.tags(detail.session.purpose)) {
+          const key = mode + ':' + tag.id;
+          if (!tagGroups.has(key)) tagGroups.set(key, {label: OffTrackerPurpose.label(mode) + '／' + tag.label, items: []});
+          tagGroups.get(key).items.push(detail);
+        }
+      });
+      const purposeGroups = Array.from(groups, ([purposeCategory, items]) => ({ purposeCategory, items }));
+      const unclassifiedCount = groups.get('unknown')?.length || 0;
+      if (!sessions.length) {
+        const message = document.createElement('p');
+        message.className = 'empty';
+        message.textContent = '完了した記録はまだありません。';
+        root.replaceChildren(...[scopeNotice, message, demoNotice].filter(Boolean));
+        renderLegacyNotes(root);
+        return;
+      }
+
+      const purposeCategoryNote = document.createElement('p');
+      purposeCategoryNote.className = 'muted';
+      purposeCategoryNote.textContent = unclassifiedCount
+        ? `未分類の${unclassifiedCount}回も全体の傾向に含めます。作業・娯楽の集計には含めません。`
+        : '';
+      root.replaceChildren(...[scopeNotice, purposeCategoryNote, demoNotice].filter(Boolean), ...[{purposeCategory:"all",items:sessions},...purposeGroups,...Array.from(tagGroups, ([key, group])=>({purposeCategory:'tag:'+key,...group})).filter(group=>group.items.length>=minimumPurposeSessions)].map(({ purposeCategory, items, label }) => {
+        const article = document.createElement('article');
+        article.className = 'group';
+        article.dataset.purposeGroup = purposeCategory;
+        const title = document.createElement('h3');
+        title.textContent = `${purposeCategory==="all"?"全体の行動の傾向":(label || purposeLabels[purposeCategory])}（${items.length}回）`;
+        article.append(title);
+        const category = document.createElement('p');
+        category.className = 'muted';
+        category.textContent = purposeCategory==='all' ? '目的の違いを問わず集計します。成果や集中度を比較するものではありません。' : '目的文が異なるセッションも、同じ種類であれば比較します';
+
+
+        if (items.length < minimumPurposeSessions) {
+          addInsight(article,'傾向を確認する記録がまだ十分ではありません',`対象は${items.length}回です。記録が5回以上になってから集計します。`);
+        } else {
+          const metrics=TrendsMetrics.aggregate(items);
+          const conditions=document.createElement('p');conditions.className='muted';
+          conditions.textContent='分析可能な記録が5回以上必要です。表示は出現3回以上、各指標の母数の50%以上（仮基準）。アプリは確定できる正の記録時間がある回、切り替わりは既知アプリの30秒以上の区間が1つ以上ある回を母数にします。単一アプリで切り替えゼロの回も含み、特定アプリだけの母数にはしません。';
+
+          // Only compare within a detailed purpose tag, not unlike purposes.
+          const appContrast=/^tag:(work|leisure):/.test(purposeCategory) ? TrendsMetrics.reflectionContrast(items) : null;
+          const transitionContrast=/^tag:(work|leisure):/.test(purposeCategory) ? TrendsMetrics.reflectionContrast(items,'transition') : null;
+          const isTransition=Boolean(transitionContrast && (!appContrast || transitionContrast.difference>=appContrast.difference));
+          const contrast=isTransition?transitionContrast:appContrast;
+          if(contrast){
+            const [a,b]=contrast.counts, [na,nb]=contrast.totals;
+            addInsight(article,'実感が異なる回を見比べる',
+              contrast.name+(isTransition?' の切り替え':'の利用')+'が記録された回：目的に沿えた・ほぼ沿えた '+a+'/'+na+'回、その他の実感 '+b+'/'+nb+'回。',
+              isTransition?'この切り替えの前後で、どんな作業をしていましたか？':'同じ目的タグでも、使い方や前後の行動に違いはありましたか？');
+            const note=document.createElement('p');note.className='muted';note.textContent='実感を入力した分析可能な回だけの比較です。原因や効果を示すものではなく、記録されなかった利用も分かりません。';article.append(note);
+            const examples=document.createElement('details');const summary=document.createElement('summary');summary.textContent='比較した記録の例を見る';examples.append(summary);
+            contrast.examples.forEach((group,index)=>{
+              const heading=document.createElement('h4');heading.textContent=index===0?'目的に沿えた・ほぼ沿えた':'その他の実感';examples.append(heading);
+              if(!group.length){const empty=document.createElement('p');empty.textContent='このアプリの利用が記録された回はありません。';examples.append(empty);}
+              group.forEach(({item,observed})=>{
+                const row=document.createElement('p');
+                const link=document.createElement('a');link.href='reflection.html?session_id='+encodeURIComponent(item.session.id)+'&mode=view&origin=trends';link.textContent=item.session.purpose+'（'+new Date(item.session.start_time).toLocaleDateString('ja-JP')+'）';
+                const status=document.createElement('span');status.className='muted';status.textContent=' ／ '+(isTransition?'切り替え':'利用')+'の記録'+(observed?'あり':'なし');row.append(link,status);examples.append(row);
+                for(const [label,value] of [['気づき',item.reflection?.reflection_details],['次に試すこと',item.reflection?.next_experiment]]){
+                  if(typeof value!=='string'||!value.trim())continue;
+                  const memo=document.createElement('p');memo.className='contrast-memo';memo.textContent=label+'：'+value.trim();examples.append(memo);
+                }
+              });
+            });
+            article.append(examples);
+            renderPatternNote(article,'v3:'+JSON.stringify([purposeCategory,isTransition?'transition':'app',contrast.name]));
+          }
+          function renderMetric(title,denominator,entries,kind) {
+            const heading=document.createElement('h4');heading.textContent=title;article.append(heading);
+            const scope=document.createElement('p');scope.className='muted';
+            scope.textContent=`対象${items.length}回／分析可能${denominator}回／記録が不足して対象外${items.length-denominator}回`;article.append(scope);
+            if(!denominator) addInsight(article,'分析できる記録がありません','時間やアプリを確定できる記録が不足しています。');
+            else if(denominator<5) addInsight(article,'分析可能な記録が足りません',`現在は${denominator}回です。 5回以上から傾向を表示します。`);
+            else if(!entries.length) addInsight(article,'繰り返し現れる項目はまだ見つかっていません','記録がないという意味ではありません。表示するための回数・割合の条件に届いていません。');
+            entries.forEach(entry=>{
+              const label=entry.names.join(' → '), frequency=`${entry.sessions.length}回／${denominator}回（${Math.round(entry.ratio*100)}%）`;
+              addInsight(article,label,kind==='app'?`利用が記録された回：${frequency}。合計記録時間 ${formatTime(entry.seconds)}。`:`この切り替わりが記録された回：${frequency}。切り替えの総回数 ${entry.count}回。`,'');
+              const meter=document.createElement('div');meter.className='trend-frequency';meter.setAttribute('aria-hidden','true');const fill=document.createElement('span');fill.style.width=(entry.ratio*100)+'%';meter.append(fill);article.append(meter);
+              const detail=document.createElement('details'),summary=document.createElement('summary');summary.textContent='この傾向に含まれる記録を見る';detail.append(summary);
+              entry.sessions.forEach(item=>{
+                const row=document.createElement('div');row.className='session';
+                const text=document.createElement('p');text.textContent=`${new Date(item.session.start_time).toLocaleString('ja-JP')} ・ ${item.session.purpose} ・ 本人の結果：${resultLabels[item.result?.result_level]||'未記録'}`;
+                const memo=document.createElement('p');memo.className='muted';memo.textContent=item.reflection?.reflection_details?.trim()||'気づきのメモはありません';
+                const link=document.createElement('a');link.href=`reflection.html?session_id=${encodeURIComponent(item.session.id)}&mode=view&origin=trends`;link.textContent='この記録を開く';
+                link.dataset.trendSource = JSON.stringify([purposeCategory, kind, label, item.session.id]);
+                link.addEventListener('click', async event => {
+                  if (event.defaultPrevented || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+                  event.preventDefault();
+                  const snapshot = {source: link.dataset.trendSource, scroll: window.scrollY};
+                  try {
+                    const stored = await invokeWithTimeout('page_return_state', { page: 'trends', snapshot });
+                    if (stored.protected) window.sessionStorage.removeItem(trendReturnStorageKey);
+                    else window.sessionStorage.setItem(trendReturnStorageKey, JSON.stringify(snapshot));
+                  } catch {}
+                  window.location.href = link.href;
+                });
+                row.append(text,memo,link);detail.append(row);
+              });
+              article.append(detail);renderPatternNote(article,`v2:${purposeCategory}:${kind}:${JSON.stringify(entry.names)}`);
+            });
+          }
+          renderMetric('よく利用するアプリ・サービス',metrics.appDenominator,metrics.apps,'app');
+          renderMetric('よく発生する切り替わり（A→B）',metrics.transitionDenominator,metrics.transitions,'transition');
+          const rule=document.createElement('p');rule.className='muted';rule.textContent='切り替えは前後の実記録が各30秒以上、空白5秒以内の場合に数えます。短い別アプリや不明区間を取り除いて前後を直結しません。時間の重複は一度だけ数え、空白や確定できない時間を加えません。';const criteria=document.createElement('details');criteria.className='trend-criteria';const criteriaTitle=document.createElement('summary');criteriaTitle.textContent='集計の条件を確認する';criteria.append(criteriaTitle,category,conditions,rule);article.append(criteria);
+        }
+
+        return article;
+      }));
+      const filter = document.createElement('select');
+      filter.setAttribute('aria-label','表示する傾向');
+      for (const [value,label] of [['all','すべて'],['work','作業・活動'],['leisure','娯楽・休息'],['unknown','未分類']]) { const option=document.createElement('option'); option.value=value; const count=value==='all'?sessions.length:(groups.get(value)?.length||0); option.textContent=label+'（'+count+'回）'; option.disabled=count===0; filter.append(option); }
+      const tagFilter = document.createElement('select');
+      tagFilter.id = 'trendTagFilter';
+      tagFilter.setAttribute('aria-label','詳細な目的タグ');
+      function updateTagOptions() {
+        const options = [Object.assign(document.createElement('option'), {value:'', textContent:'目的タグ：指定なし'})];
+        for (const [key, group] of tagGroups) {
+          if (key.startsWith(filter.value + ':') && group.items.length >= minimumPurposeSessions) {
+            options.push(Object.assign(document.createElement('option'), {value:'tag:'+key,textContent:group.label.split('／').pop()+'（'+group.items.length+'回）'}));
+          }
+        }
+        tagFilter.replaceChildren(...options);
+        tagFilter.value = '';
+        tagFilter.hidden = options.length === 1;
+      }
+      const apply = () => {
+        const key = tagFilter.value || filter.value;
+        for (const article of root.children) {
+          if (article.dataset?.purposeGroup) article.hidden = article.dataset.purposeGroup !== key;
+        }
+      };
+      filter.id='trendModeFilter';
+      filter.addEventListener('change',()=>{updateTagOptions();apply();});
+      tagFilter.addEventListener('change',apply);
+      filter.value = 'all';
+      updateTagOptions();
+      const modeLabel=document.createElement('label'); modeLabel.htmlFor='trendModeFilter'; modeLabel.textContent='表示する過ごし方'; modeLabel.className='trend-filter-label'; if (root.prepend) {root.prepend(tagFilter);root.prepend(filter);root.prepend(modeLabel);} else root.append(modeLabel,filter,tagFilter);
+      apply();
+      const hint=document.createElement('p'); hint.className='muted'; hint.textContent='目的別の傾向は5回以上から表示します（複数タグは重複集計）。'; if(root.prepend) root.prepend(hint); else root.append(hint);
+      renderLegacyNotes(root);
+    }
+
+    function invokeWithTimeout(command, args, timeoutMs = 15000) {
+      let timeoutId;
+      const timeout = new Promise((_, reject) => {
+        timeoutId = window.setTimeout(() => reject(new Error('読み込みが時間内に完了しませんでした')), timeoutMs);
+      });
+      return Promise.race([window.__TAURI__.core.invoke(command, args), timeout])
+        .finally(() => window.clearTimeout(timeoutId));
+    }
+
+    async function restoreTrendLocation(root) {
+      if (!window.location || new URLSearchParams(window.location.search).get('restore') !== '1') return;
+      try {
+        const stored = await invokeWithTimeout('page_return_state', { page: 'trends', snapshot: null });
+        const saved = stored.snapshot ?? JSON.parse(window.sessionStorage.getItem(trendReturnStorageKey));
+        if (!saved) return;
+        if (stored.protected) {
+          if (!stored.snapshot) await invokeWithTimeout('page_return_state', { page: 'trends', snapshot: saved });
+          try { window.sessionStorage.removeItem(trendReturnStorageKey); } catch {}
+        }
+        const link = [...root.querySelectorAll('a[data-trend-source]')].find(a => a.dataset.trendSource === saved.source);
+        if (!link) return;
+        const filter=document.getElementById('trendModeFilter');
+        const key=JSON.parse(saved.source)[0];
+        if(filter){filter.value=key.startsWith('tag:')?key.split(':')[1]:key;filter.dispatchEvent(new Event('change')); if(key.startsWith('tag:')) {const tagFilter=document.getElementById('trendTagFilter');if(tagFilter){tagFilter.value=key;tagFilter.dispatchEvent(new Event('change'));}}}
+        link.closest('details').open = true;
+        link.focus({preventScroll: true});
+        window.scrollTo(0, saved.scroll);
+      } catch {
+        // A fresh render is still available when temporary state cannot be read.
+      }
+    }
+    async function loadTrends() {
+      const root = document.getElementById('purposeTypeTrends');
+      try {
+        const loading = root.querySelector('.empty');
+        if (loading) loading.textContent = 'セッション一覧を取得しています…';
+        const recent = await invokeWithTimeout('get_recent_sessions', { limit: 50 });
+        if (!Array.isArray(recent)) throw new Error('Recent sessions response was not a list');
+        const completed = recent.filter(item => item.status === 'completed');
+        if (loading) loading.textContent = `完了したセッションの記録を読み込んでいます（0/${completed.length}）`;
+        const details = [];
+        for (let index = 0; index < completed.length; index += 1) {
+          if (loading) loading.textContent = `セッション記録を読み込んでいます（${index + 1}/${completed.length}）`;
+          // Keep IPC/database reads sequential; firing up to 50 commands at once can leave the page waiting on a saturated bridge.
+          const detail = await invokeWithTimeout('get_session', { sessionId: completed[index].id });
+          details.push(detail);
+        }
+        if (details.some(detail => !detail?.session)) throw new Error('Session details were missing');
+        const validDetails = details;
+        const excludedDemoCount = validDetails.filter(detail => isValidationPurpose(detail.session.purpose)).length;
+        const sessions = validDetails.filter(detail => !isValidationPurpose(detail.session.purpose));
+        await loadTrendNotes();
+        renderPurposeTypeTrends(sessions, excludedDemoCount);
+        await restoreTrendLocation(root);
+      } catch (error) {
+        const message = document.createElement('p');
+        message.className = 'empty';
+        message.textContent = error instanceof Error && error.message === '読み込みが時間内に完了しませんでした'
+          ? '記録の読み込みが時間内に終わりませんでした。アプリを閉じて再度開いてください。'
+          : '記録を読み込めませんでした。アプリを閉じて再度開いてください。';
+        root.replaceChildren(message);
+        console.error('[Trends] Failed to load session trends', error);
+      }
+    }
+
+    loadTrends();
+  </script>
+<script src="recording-close.js"></script><script src="app-ui.js"></script>
+</body>
+</html>
