@@ -1,0 +1,1314 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>振り返り</title>
+  <style>
+    [hidden] { display: none !important; }
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      background-color: #f5f5f5;
+      color: #333;
+      line-height: 1.6;
+    }
+
+    .container {
+      max-width: 800px;
+      margin: 0 auto;
+      padding: 40px 20px;
+    }
+
+    header {
+      background-color: #fff;
+      padding: 20px;
+      border-radius: 8px;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+      margin-bottom: 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    h1 {
+      font-size: 24px;
+      color: #1a1a1a;
+    }
+
+    .back-link {
+      color: #3b82f6;
+      text-decoration: none;
+      font-weight: 500;
+    }
+
+    .back-link:hover {
+      text-decoration: underline;
+    }
+
+    .section {
+      background-color: #fff;
+      padding: 30px;
+      border-radius: 8px;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+      margin-bottom: 20px;
+    }
+
+    .section-title {
+      font-size: 18px;
+      font-weight: 600;
+      margin-bottom: 20px;
+      color: #1a1a1a;
+      border-bottom: 2px solid #e0e0e0;
+      padding-bottom: 10px;
+    }
+
+    .form-group {
+      margin-bottom: 20px;
+    }
+
+    label {
+      display: block;
+      margin-bottom: 8px;
+      font-weight: 500;
+      color: #555;
+    }
+
+    .checkbox-group {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .checkbox-option {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 12px;
+      border: 1px solid #e0e0e0;
+      border-radius: 4px;
+      cursor: pointer;
+      transition: background-color 0.2s;
+    }
+
+    .checkbox-option:hover {
+      background-color: #f9fafb;
+    }
+
+    .checkbox-option input[type="checkbox"] {
+      width: 18px;
+      height: 18px;
+    }
+
+    textarea {
+      width: 100%;
+      padding: 12px;
+      border: 1px solid #ddd;
+      border-radius: 4px;
+      font-size: 14px;
+      font-family: inherit;
+      min-height: 120px;
+      resize: vertical;
+    }
+
+    .btn {
+      padding: 12px 24px;
+      border: none;
+      border-radius: 4px;
+      font-size: 16px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background-color 0.2s;
+    }
+
+    .btn-primary {
+      background-color: #10b981;
+      color: white;
+    }
+
+    .btn-primary:hover {
+      background-color: #059669;
+    }
+
+    .btn-secondary {
+      background-color: #6b7280;
+      color: white;
+    }
+
+    .btn-secondary:hover {
+      background-color: #4b5563;
+    }
+
+    .actions {
+      display: flex;
+      gap: 10px;
+      margin-top: 20px;
+    }
+
+    .error {
+      color: #ef4444;
+      font-size: 14px;
+      margin-top: 5px;
+    }
+
+    .loading {
+      text-align: center;
+      padding: 40px;
+      color: #666;
+    }
+
+    #completionMessage { text-align: center; margin-top: 12px; }
+    .error-message {
+      background-color: #fee2e2;
+      border: 1px solid #ef4444;
+      color: #991b1b;
+      padding: 15px;
+      border-radius: 4px;
+      margin-bottom: 20px;
+    }
+
+    .purpose-display {
+      background-color: #f0f9ff;
+      border: 2px solid #3b82f6;
+      padding: 15px;
+      border-radius: 8px;
+      margin-bottom: 20px;
+    }
+
+    .section-description {
+      color: #666;
+      font-size: 14px;
+      margin-bottom: 20px;
+    }
+
+    .flow-steps { display: flex; flex-wrap: wrap; gap: 7px; margin: 0 0 18px; padding: 0; list-style: none; }
+    .flow-steps li { padding: 5px 9px; border-radius: 999px; background: #eef2f7; color: #475569; font-size: 12px; }
+    .flow-steps li[aria-current="step"] { background: #dbeafe; color: #1e40af; font-weight: 700; }
+
+    .form-hint {
+      color: #999;
+      font-size: 12px;
+      margin-top: 5px;
+    }
+
+    .btn-large {
+      padding: 16px 32px;
+      font-size: 18px;
+      width: 100%;
+      max-width: 300px;
+      margin: 0 auto;
+      display: block;
+    }
+
+    @media (max-width: 560px) { .actions { flex-direction: column; } }
+
+    .purpose-display p {
+      margin-bottom: 8px;
+    }
+
+    .purpose-display strong {
+      color: #1e40af;
+    }
+
+    .review-hero { background: #eff6ff; border: 1px solid #bfdbfe; }
+    .review-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+    .review-card { background: #fff; border: 1px solid #e5e7eb; border-radius: 8px; padding: 14px; }
+    .review-card h3 { color: #1e40af; font-size: 14px; margin-bottom: 6px; }
+    .review-card p { white-space: pre-wrap; overflow-wrap: anywhere; }
+    .reflection-context .review-card:first-child { grid-column: auto; }
+    .reflection-record-title { margin: 14px 0 4px; font-size: 14px; }
+    #nextExperimentEditor { margin: 12px 0; }
+
+    .page-reflection .reflection-inputs { border: 1px solid #bfdbfe; border-radius: 10px; padding: 16px; background: #f8fbff; }
+    .reflection-inputs .actions { margin-top: 12px; }
+    .reflection-quick-nav { display: flex; flex-wrap: wrap; gap: 8px 16px; margin: 8px 0 16px; }
+    .reflection-quick-nav a { color: #216661; text-decoration: underline; text-underline-offset: 3px; padding: 6px 0; }
+    .page-reflection[data-ui-state="view"] .reflection-quick-nav, .page-reflection[data-ui-state="finished"] .reflection-quick-nav { display: none; }
+    #reflectionInputHeading, #reflectionActions { scroll-margin-top: 16px; }
+    .saved-reflection-result { margin-bottom: 12px; }
+    .reflection-action-note { font-size: 13px; }
+    .reflection-context { grid-template-columns: minmax(0, 1fr); }
+    #reflectionDetails { background: #fff; }
+    #savedActivityContext { margin-top: 18px; }
+    #savedActivityContext p { overflow-wrap: anywhere; }
+    .category-edit-button { margin-top: 8px; padding: 6px 0; border: 0; background: transparent; color: #2563eb; font: inherit; cursor: pointer; }
+    .category-editor { margin-top: 10px; }
+    .category-editor select { width: 100%; padding: 9px 10px; border: 1px solid #cbd5e1; border-radius: 6px; background: #fff; font: inherit; }
+    .activity-review-list { display: grid; gap: 12px; }
+    .activity-review-card { display: grid; gap: 8px; padding: 16px; border: 1px solid #e2e8f0; border-radius: 8px; background: #f8fafc; }
+    .activity-review-card h4 { font-size: 15px; }
+    .activity-review-card p { color: #475569; }
+    .review-wide { grid-column: 1 / -1; }
+    .data-origin { color: #64748b; font-size: 12px; margin-top: 12px; }
+    .focus-point-prompt { margin: 10px 0 0; padding: 12px 14px; border-left: 3px solid #2563eb; background: #eff6ff; color: #1e3a8a; }
+    .focus-context-option { margin: 4px 6px 4px 0; padding: 7px 10px; border: 1px solid #d1d5db; border-radius: 999px; background: #fff; cursor: pointer; }
+    .focus-context-option[aria-pressed="true"] { border-color: #2563eb; background: #dbeafe; }
+    @media (max-width: 560px) { .review-grid { grid-template-columns: 1fr; } .review-wide { grid-column: auto; } }
+
+    .summary-section {
+      background-color: #f0f9ff;
+      border: 1px solid #3b82f6;
+      padding: 15px;
+      border-radius: 8px;
+      margin-bottom: 20px;
+    }
+
+    .summary-section h3 {
+      font-size: 16px;
+      font-weight: 600;
+      margin-bottom: 10px;
+      color: #1e40af;
+    }
+
+    .summary-section p {
+      margin-bottom: 8px;
+      line-height: 1.6;
+    }
+
+    .hypothesis-card {
+      background-color: #fef3c7;
+      border: 1px solid #f59e0b;
+      padding: 15px;
+      border-radius: 8px;
+      margin-bottom: 15px;
+    }
+
+    .hypothesis-card h4 {
+      font-size: 15px;
+      font-weight: 600;
+      margin-bottom: 10px;
+      color: #92400e;
+    }
+
+    .hypothesis-card p {
+      margin-bottom: 8px;
+      line-height: 1.6;
+    }
+
+    .hypothesis-card .evidence {
+      font-size: 13px;
+      color: #78350f;
+      margin-top: 8px;
+    }
+
+    .hypothesis-card .confidence {
+      font-size: 12px;
+      color: #92400e;
+      margin-top: 5px;
+      font-weight: 600;
+    }
+
+    .hypothesis-actions {
+      display: flex;
+      gap: 10px;
+      margin-top: 10px;
+    }
+
+    .hypothesis-actions button {
+      padding: 6px 12px;
+      font-size: 13px;
+      border: 1px solid #d97706;
+      background-color: white;
+      border-radius: 4px;
+      cursor: pointer;
+      transition: background-color 0.2s;
+    }
+
+    .hypothesis-actions button:hover {
+      background-color: #fef3c7;
+    }
+
+    .hypothesis-actions button.selected {
+      background-color: #f59e0b;
+      color: white;
+    }
+
+    .next-action-card {
+      background-color: #d1fae5;
+      border: 1px solid #10b981;
+      padding: 15px;
+      border-radius: 8px;
+      margin-bottom: 10px;
+      cursor: pointer;
+      transition: background-color 0.2s;
+    }
+
+    .next-action-card:hover {
+      background-color: #a7f3d0;
+    }
+
+    .next-action-card.selected {
+      background-color: #10b981;
+      color: white;
+    }
+
+    .next-action-card h4 {
+      font-size: 15px;
+      font-weight: 600;
+      margin-bottom: 8px;
+    }
+
+    .next-action-card p {
+      font-size: 13px;
+      margin-bottom: 5px;
+    }
+
+    .next-action-card .reason {
+      font-size: 12px;
+      opacity: 0.8;
+    }
+      .feeling-radio-group { border: 0; min-width: 0; padding: 0; margin: 0 0 12px; }
+    .feeling-radio-group legend { font-weight: 600; margin-bottom: 8px; }
+    .feeling-radio-group label { display: flex; align-items: center; gap: 9px; padding: 9px 12px; border: 1px solid #d5dddb; border-radius: 8px; cursor: pointer; font-weight: 400; }
+    .feeling-radio-group input { flex: 0 0 auto; width: 18px; height: 18px; accent-color: #327b70; }
+    .feeling-radio-group label:has(input:checked) { border-color: #327b70; background: #eef7f4; }
+    .feeling-radio-group label:has(input:focus-visible) { outline: 2px solid #327b70; outline-offset: 2px; }
+      .page-reflection .reflection-inputs .feeling-radio-group { display: flex; flex-wrap: wrap; gap: 4px 6px; }
+    .page-reflection .reflection-inputs .feeling-radio-group label:not([hidden]) { display: inline-flex; width: auto; min-height: 34px; margin: 0; flex: 0 1 auto; }
+    @media (min-width: 1000px) {
+      .page-reflection .reflection-v22-columns:has(#experimentReview:not([hidden])) { grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); }
+      .reflection-writing-pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; align-items: start; }
+      .reflection-writing-pair #nextExperimentEditor { margin-top: 0; }
+      .page-reflection .reflection-inputs .section-title { margin-bottom: 3px; }
+      .page-reflection .reflection-inputs #experimentReview { margin: 4px 0; }
+      .page-reflection .reflection-inputs .reflection-feeling { margin: 3px 0; }
+      .page-reflection .reflection-quick-nav { margin-bottom: 0; }
+      .page-reflection .reflection-quick-nav a { padding: 2px 0; }
+      .page-reflection #reflectionContainer .reflection-inputs { padding: 9px; }
+      .page-reflection #reflectionContainer .reflection-inputs #reflectionActions { margin-top: 2px; }
+    }
+    .page-reflection #reflectionContainer .reflection-inputs .feeling-radio-group { display: flex; flex-wrap: wrap; gap: 4px 14px; align-items: center; }
+    .page-reflection #reflectionContainer .reflection-inputs .feeling-radio-group label:not([hidden]) { display: inline-flex; flex: 0 1 auto; width: auto; max-width: 100%; box-sizing: border-box; min-width: 0; line-height: 1.4; padding: 4px 2px; min-height: 32px; margin: 0; border: 0; background: transparent; }
+    .page-reflection #reflectionContainer .reflection-inputs .feeling-radio-group label:has(input:checked) { background: #eef7f4; }
+    .page-reflection #reflectionContainer .reflection-inputs .feeling-radio-group legend { margin-bottom: 3px; }
+    .page-reflection #reflectionContainer .reflection-writing-pair { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
+    .page-reflection #reflectionContainer .reflection-writing-pair :is(#reflectionDetailsEditor, #nextExperimentEditor) { margin: 0; }
+    .page-reflection #reflectionContainer .reflection-writing-pair :is(#reflectionDetailsEditor, #nextExperimentEditor) > label { display: block; margin: 0 0 4px; line-height: 1.5; }
+    .page-reflection #reflectionContainer .reflection-writing-pair textarea { display: block; box-sizing: border-box; min-height: 116px; resize: vertical; }
+    .page-reflection #reflectionContainer #reflectionActions { justify-content: flex-end; }
+    .page-reflection #reflectionContainer #reflectionActions .btn { margin: 0; }
+    .page-reflection #reflectionContainer #reflectionActionNote { margin-right: auto; }
+    .page-reflection #reflectionContainer #reflectionActions :is(#reflectionSaveStatus, #deviationReasonError):not(:empty) { flex-basis: 100%; }
+    .page-reflection #reflectionContainer #reflectionActions :is(#reflectionSaveStatus, #deviationReasonError):empty { display: none; }
+
+    .page-reflection #experimentReview { margin: 8px 0; padding: 8px 10px; border: 1px solid #d5dddb; border-radius: 8px; }
+    .page-reflection #experimentReview .reflection-record-title { margin: 0 0 2px; }
+    .page-reflection #experimentReviewText { margin: 0 0 6px; padding: 5px 8px; border-radius: 6px; background: #f1f5f4; overflow-wrap: anywhere; }
+  </style>
+<link rel="stylesheet" href="app-ui.css">
+<link rel="stylesheet" href="review/reflection-flow.css">
+</head>
+<body class="page-reflection" data-page="reflection" data-ui-state="checking">
+  <div class="container reflection-v22">
+    <header>
+      <h1>振り返り</h1>
+    </header>
+
+    <div id="loading" class="loading">読み込み中...</div>
+    <div id="error" class="error-message" hidden></div>
+
+    <div id="reflectionContainer" hidden>
+      <div class="section">
+
+        <p id="reflectionModeNote" class="section-description" hidden>保存済みの振り返り</p>
+        <p id="reflectionEditNote" class="section-description" hidden>編集中</p>
+        <div class="reflection-context">
+          <div class="review-card">
+            <h3>今回の目的</h3>
+            <p id="purposeText"></p>
+              <span id="purposeCategoryText" class="recorded-flow-note"></span>
+              <button id="editPurposeCategoryBtn" class="category-edit-button" type="button" aria-expanded="false" aria-controls="purposeCategoryEditor">過ごし方を変更</button>
+              <div id="purposeCategoryEditor" class="category-editor" hidden>
+                <label for="purposeCategoryChoice">今回の過ごし方</label>
+                <p class="form-hint" id="purposeCategoryHint">傾向の集計に使います。</p>
+                <select id="purposeCategoryChoice" aria-describedby="purposeCategoryHint">
+                  <option value="unknown">決めない・両方</option>
+                  <option value="leisure">娯楽・休息</option>
+                  <option value="learning" hidden>作業・活動</option>
+                  <option value="task">作業・活動</option>
+                  <option value="admin" hidden>作業・活動</option>
+                  <option value="other" hidden>未分類</option>
+                </select>
+              </div>
+          </div>
+        </div>
+        <nav class="reflection-quick-nav" aria-label="振り返りの操作">
+          <a href="#reflectionInputHeading">気づきの入力へ</a>
+          <a href="#reflectionActions">終了・保存操作へ</a>
+        </nav>
+        <div class="reflection-v22-columns">
+          <div>
+        <h2 class="section-title">1. 行動記録を見る</h2>
+
+        <section class="analysis-card" id="reflectionAnalysis" aria-labelledby="reflectionAssessmentHeading">
+          <h3 id="reflectionAssessmentHeading">行動の流れ</h3>
+          <p data-analysis-time></p>
+
+          <div class="analysis-band" data-analysis-band aria-label="アプリ別の行動の流れ" hidden></div>
+          <div data-analysis-controls></div><div class="analysis-facts"><h4>今回の行動の特徴</h4><ul data-analysis-highlights hidden></ul></div><details data-analysis-totals hidden><summary>アプリ別の利用時間</summary><ul class="analysis-band-key" data-analysis-band-key hidden></ul></details>
+          <p class="analysis-legend" data-analysis-highlight hidden>枠線付き：振り返りのヒント</p>
+          <div id="focusPointSection" class="recorded-flow-note" hidden>
+            <p><strong>振り返りのヒント</strong></p>
+            <p id="focusPointChoices"></p>
+
+          </div>
+          <details data-analysis-list hidden>
+            <summary>詳しい行動記録</summary>
+
+          </details>
+        </section>
+        <section id="recordedFlowSection" hidden>
+          <div id="recordedFlow">読み込み中です</div>
+          <p id="recordedFlowHint" class="recorded-flow-note" hidden>カードを開くと時刻を確認できます。</p>
+          <button id="backBtn" class="btn btn-secondary" type="button">行動記録を別画面で見る</button>
+        </section>
+          </div>
+          <div class="reflection-inputs">
+        <h2 class="section-title" id="reflectionInputHeading" tabindex="-1">2. 気づきを残す</h2>
+
+        <p id="resultText" class="saved-reflection-result">まだ入力されていません</p>
+        <div id="reflectionFeelingEditor" class="reflection-feeling" hidden>
+          <fieldset class="feeling-radio-group">
+            <legend>目的に沿って進められましたか？</legend>
+            <label id="feelingRadioLegacyLabel" hidden><input type="radio" name="reflectionFeelingChoice" id="feelingRadioLegacy" disabled><span id="feelingRadioLegacyText"></span></label>
+            <label><input type="radio" name="reflectionFeelingChoice" id="feelingRadioCompleted" value="completed">進められた</label>
+            <label><input type="radio" name="reflectionFeelingChoice" id="feelingRadioPartial" value="partially_completed">一部進められた</label>
+            <label><input type="radio" name="reflectionFeelingChoice" id="feelingRadioNot" value="not_completed">進められなかった</label>
+          </fieldset>
+          <select id="reflectionFeeling" hidden aria-hidden="true" tabindex="-1">
+            <option value="" id="reflectionFeelingEmpty">選んでください</option>
+            <option id="reflectionFeelingLegacy" hidden></option>
+            <option value="completed">目的に沿って過ごせた</option>
+            <option value="partially_completed">一部、目的に沿って過ごせた</option>
+            <option value="not_completed">今回は目的に沿って過ごせなかった</option>
+          </select>
+        </div>
+        <div id="experimentReview" class="form-group" hidden>
+          <h3 class="reflection-record-title">試した工夫</h3>
+          <p id="experimentReviewText"></p>
+          <div id="experimentOutcomeEditor">
+            <fieldset id="experimentOutcomeRadios" class="feeling-radio-group"><legend>変化はありましたか？</legend><label><input type="radio" name="experimentOutcomeRadio" id="experimentOutcomeRadio1" value="noticed_change">あった</label><label><input type="radio" name="experimentOutcomeRadio" id="experimentOutcomeRadio2" value="no_clear_change">特になかった</label><label><input type="radio" name="experimentOutcomeRadio" id="experimentOutcomeRadio3" value="not_sure">まだ分からない</label></fieldset>
+            <select id="experimentOutcome" hidden aria-hidden="true" tabindex="-1">
+              <option value=""></option>
+              <option value="noticed_change">変化があった</option>
+              <option value="no_clear_change">はっきりした変化はなかった</option>
+              <option value="not_sure">まだ判断できない</option>
+            </select>
+          </div>
+          <p id="experimentOutcomeDisplay" hidden></p>
+        </div>
+        <div class="reflection-writing-pair">
+        <section id="reflectionWriting" aria-label="振り返りメモ">
+          <div class="form-group" id="reflectionDetailsEditor">
+            <label for="reflectionDetails">今回、何に気づきましたか？</label>
+            <textarea id="reflectionDetails" placeholder="例：調べ物に戻るたび、どこまで進めたか忘れていた" rows="5"></textarea>
+          </div>
+          <p id="reflectionDetailsDisplay" hidden></p>
+          <p id="deviationReasonDisplay" hidden></p>
+        </section>
+        <section id="nextExperimentHeading" aria-label="次に試したいこと">
+        <h3 id="nextExperimentTitle" class="reflection-record-title" hidden>次に試したいこと</h3>
+        <div id="nextExperimentEditor">
+          <label for="nextExperimentInput">次に試したいこと</label>
+          <textarea id="nextExperimentInput" aria-describedby="nextExperimentHint" placeholder="例：次は資料を探す前に、調べたいことを3つ書く" rows="4"></textarea>
+          <p class="form-hint" id="nextExperimentHint">次回の記録開始時に表示されます。</p>
+        </div>
+        <p id="nextExperimentDisplay" hidden></p>
+        </section>
+        </div>
+      <div class="actions" id="reflectionActions" tabindex="-1">
+        <p id="reflectionSaveStatus" role="status" aria-live="polite"></p><p id="deviationReasonError" class="action-error" role="alert"></p>
+        <button id="completeBtn" class="btn btn-primary btn-large">振り返りを終える</button>
+        <button id="editReflectionBtn" class="btn btn-primary btn-large" type="button" hidden>振り返りを編集</button>
+        <button id="cancelReflectionBtn" class="btn btn-secondary" type="button" hidden>キャンセル</button>
+        <span class="reflection-action-note" id="reflectionActionNote">空欄でも保存できます。</span>
+        <button id="homeBtn" class="btn btn-secondary" type="button" hidden>ホームへ戻る</button>
+      </div>
+        <section id="savedActivityContext" hidden>
+          <h3 class="reflection-record-title">この回に残した、アプリで何をしていたかのメモ</h3>
+          <div id="activityRelationList" class="activity-review-list"></div>
+        </section>
+          </div>
+        </div>
+      </div>
+
+      <div class="section" id="hypothesisSection" hidden>
+        <h2 class="section-title">なぜそうなった可能性があるか</h2>
+        <p class="section-description">記録から考えられる候補です。原因を断定するものではありません。</p>
+        <div id="hypothesesContainer"></div>
+      </div>
+
+      <p id="completionMessage" class="section-description" role="status" hidden>振り返りを保存しました。今回の記録は完了です。</p>
+    </div>
+  </div>
+
+  <link rel="stylesheet" href="review/survey-popup.css">
+  <link rel="stylesheet" href="review/reflection-analysis.css">
+  <script src="review/purpose-tags.js"></script>
+  <script src="review/survey-app.js"></script>
+  <script src="review/duration-format.js"></script>
+  <script src="review/reflection-candidates.js"></script>
+  <script src="review/reflection-analysis.js"></script>
+  <script src="review/reflection-flow.js"></script>
+  <script src="review/reflection-draft.js"></script>
+  <script src="review/reflection-analysis-panel.js"></script>
+  <script>
+    // State
+    let sessionData = null;
+    let selectedHypothesis = null;
+    let purposeCategoryManuallyChanged = false;
+    let reviewActivities = [];
+    let activityFeedback = new Map();
+    let reflectionReadOnly = false;
+    let currentSession = null;
+    const loading = document.getElementById('loading');
+    const error = document.getElementById('error');
+    const reflectionContainer = document.getElementById('reflectionContainer');
+    const purposeText = document.getElementById('purposeText');
+    const reflectionDetails = document.getElementById('reflectionDetails');
+    const deviationReasonError = document.getElementById('deviationReasonError');
+    const completeBtn = document.getElementById('completeBtn');
+    const completionMessage = document.getElementById('completionMessage');
+    const backBtn = document.getElementById('backBtn');
+    const focusPointSection = document.getElementById('focusPointSection');
+    const focusPointChoices = document.getElementById('focusPointChoices');
+    const resultText = document.getElementById('resultText');
+    const purposeCategoryText = document.getElementById('purposeCategoryText');
+    const editPurposeCategoryBtn = document.getElementById('editPurposeCategoryBtn');
+    const purposeCategoryEditor = document.getElementById('purposeCategoryEditor');
+    const purposeCategoryChoice = document.getElementById('purposeCategoryChoice');
+    const hypothesisSection = document.getElementById('hypothesisSection');
+    const hypothesesContainer = document.getElementById('hypothesesContainer');
+    const activityRelationList = document.getElementById('activityRelationList');
+
+    // Initialize
+    const reflectionParams = () => new URLSearchParams(window.location.search);
+    function reflectionOrigin() {
+      const origin = reflectionParams().get('origin');
+      return ['current', 'home', 'history', 'trends'].includes(origin) ? origin : '';
+    }
+    function reflectionUrl(sessionId, mode) {
+      const origin = reflectionOrigin();
+      return 'reflection.html?session_id=' + encodeURIComponent(sessionId) + '&mode=' + mode
+        + (origin ? '&origin=' + origin : '');
+    }
+    function returnUrl() {
+      return ({home: 'home.html', current: 'home.html', trends: 'trends.html?restore=1'})[reflectionOrigin()]
+        || 'history.html?restore=1';
+    }
+    function finishReflection() {
+      window.location.href = reflectionParams().get('mode') === 'edit'
+        ? reflectionUrl(sessionData.session.id, 'view') : 'home.html';
+    }
+
+    function init() {
+      loadSessionData();
+      document.getElementById('cancelReflectionBtn').addEventListener('click', async () => {
+        if (!await clearReflectionDraft()) {
+          deviationReasonError.textContent = '下書きを消去できませんでした。もう一度お試しください。';
+          return;
+        }
+        window.location.href = reflectionUrl(sessionData.session.id, 'view');
+      });
+      completeBtn.addEventListener('click', submitReflection);
+      document.getElementById('editReflectionBtn').addEventListener('click', () => {
+        const sessionId = sessionData?.session?.id;
+        if (sessionId) window.location.href = reflectionUrl(sessionId, 'edit');
+      });
+      editPurposeCategoryBtn.addEventListener('click', () => {
+        purposeCategoryEditor.hidden = false;
+        editPurposeCategoryBtn.hidden = true;
+        editPurposeCategoryBtn.setAttribute('aria-expanded', 'true');
+        purposeCategoryChoice.focus();
+      });
+      purposeCategoryChoice.addEventListener('change', () => {
+        purposeCategoryManuallyChanged = true;
+        updatePurposeCategoryLabel();
+        purposeCategoryEditor.hidden = true;
+        editPurposeCategoryBtn.hidden = false;
+        editPurposeCategoryBtn.setAttribute('aria-expanded', 'false');
+      });
+      backBtn.addEventListener('click', async () => {
+        const sessionId = sessionData?.session?.id;
+        if (!sessionId) return;
+        if (!reflectionReadOnly && !await keepReflectionDraft()) { deviationReasonError.textContent='入力を保持できなかったため移動していません。保存してから記録を確認してください。'; return; }
+        const mode = reflectionReadOnly ? 'view' : reflectionParams().get('mode') === 'edit' ? 'edit' : 'new';
+        window.location.href = 'timeline.html?session_id=' + encodeURIComponent(sessionId)
+          + '&origin=reflection&return_mode=' + mode + '&return_origin=' + reflectionOrigin();
+      });
+      document.getElementById('homeBtn').addEventListener('click', () => {
+        if (completeBtn.hidden && document.body?.dataset.uiState === 'finished') finishReflection();
+        else window.location.href = returnUrl();
+      });
+      const rememberInput = () => {
+        if (sessionData && !reflectionReadOnly) keepReflectionDraft();
+      };
+      document.addEventListener?.('input', rememberInput);
+      document.addEventListener?.('change', rememberInput);
+
+    }
+
+    // Both the current flow and history pass a persisted session ID.
+    async function loadSessionData() {
+      try {
+        const params = new URLSearchParams(window.location.search);
+        const urlSessionId = params.get('session_id');
+        let session = urlSessionId ? { id: urlSessionId } : null;
+
+        // If no session data available
+        if (!session) {
+          loading.hidden = true;
+          error.hidden = false;
+          error.innerHTML = 'セッションデータが見つかりません。<br><a href="home.html" style="color: #3b82f6;">Home画面から新しいセッションを開始してください</a>';
+          return;
+        }
+
+        // Load the saved reflection from SQLite so returning to this screen
+        // restores the user's earlier answers instead of presenting a blank form.
+        const savedSession = await window.__TAURI__.core.invoke('get_session', {
+          sessionId: session.id
+        });
+        if (savedSession?.session?.id !== urlSessionId) {
+          throw new Error('Session was not found');
+        }
+        session = savedSession.session;
+        if(session.status === 'active') {
+          window.location.href=`timeline.html?session_id=${encodeURIComponent(session.id)}`;
+          return;
+        }
+        if (session.status !== 'completed') throw new Error('Session is not completed');
+        sessionData = savedSession;
+        sessionData.reflection = savedSession.reflection || null;
+        const requestedMode = new URLSearchParams(window.location.search).get('mode');
+        reflectionReadOnly = requestedMode !== 'edit' && (requestedMode !== 'new' || Boolean(sessionData.reflection));
+        const uiState = reflectionReadOnly ? 'view' : requestedMode === 'edit' ? 'edit' : 'new';
+        if (document.body) document.body.dataset.uiState = uiState;
+        document.getElementById('reflectionActionNote').hidden = uiState !== 'new';
+        document.getElementById('homeBtn').textContent =
+          reflectionOrigin() === 'trends' ? '傾向に戻る' :
+          ['home', 'current'].includes(reflectionOrigin()) ? 'ホームに戻る' : '履歴に戻る';
+        if (uiState === 'edit') {
+          completeBtn.textContent = '変更を保存';
+          document.getElementById('reflectionEditNote').hidden = false;
+        }
+        document.getElementById('editReflectionBtn').textContent = sessionData.reflection ? '振り返りを編集' : '振り返りを書く';
+        setFeeling(sessionData.result);
+        const experimentOutcome = document.getElementById('experimentOutcome');
+        const savedOutcome = sessionData.reflection?.experiment_reflection || '';
+        if (savedSession.session.experiment_choice !== 'skipped' && savedSession.session.experiment_text) {
+          document.getElementById('experimentReview').hidden = false;
+          document.getElementById('experimentReviewText').textContent = savedSession.session.experiment_text;
+          experimentOutcome.value = savedOutcome;
+          showExperimentOutcome(savedOutcome);
+        }
+        // Display purpose
+        purposeText.textContent = session.purpose || '目的は記録されていません';
+        const categoryOverride = sessionData.reflection?.purpose_category_override;
+        const validCategories = ['leisure', 'learning', 'task', 'admin', 'other', 'unknown'];
+        setPurposeCategory(
+          validCategories.includes(categoryOverride) ? categoryOverride : (validCategories.includes(session.purpose_category) ? session.purpose_category : 'unknown'),
+          validCategories.includes(categoryOverride)
+        );
+        await displaySessionReview(savedSession);
+        restoreSavedReflection(sessionData.reflection);
+        const savedReasons = String(sessionData.reflection?.deviation_reason || '').split(',').map(value => value.trim()).filter(Boolean);
+        const reasonDisplay = document.getElementById('deviationReasonDisplay');
+        reasonDisplay.textContent = savedReasons.length ? `以前の振り返り：${savedReasons.join('、')}` : '';
+        reasonDisplay.hidden = !savedReasons.length;
+        document.getElementById('resultText').hidden = !reflectionReadOnly;
+        renderSavedActivityContext();
+        const nextInput=document.getElementById('nextExperimentInput');
+        nextInput.value=sessionData.reflection?.next_experiment || '';
+        document.getElementById('nextExperimentEditor').hidden = reflectionReadOnly;
+
+        document.getElementById('nextExperimentTitle').hidden = !reflectionReadOnly || !nextInput.value;
+        document.getElementById('nextExperimentDisplay').hidden = !reflectionReadOnly || !nextInput.value;
+        document.getElementById('nextExperimentDisplay').textContent=nextInput.value || '次回の工夫は未記入です。';
+        document.getElementById('cancelReflectionBtn').hidden = reflectionReadOnly || requestedMode !== 'edit';
+        document.getElementById('homeBtn').hidden=!reflectionReadOnly;
+        if (reflectionReadOnly && !sessionData.reflection) {
+          document.getElementById('reflectionModeNote').textContent = '記録を閲覧しています。';
+        }
+        if (sessionData.reflection || reflectionReadOnly) {
+          completionMessage.hidden = false;
+          completionMessage.textContent = sessionData.reflection ? 'この振り返りは保存済みです。' : '振り返りの回答はまだありません。';
+          if (reflectionReadOnly) {
+            document.getElementById('reflectionModeNote').hidden = false;
+            completeBtn.hidden = true;
+            document.getElementById('editReflectionBtn').hidden = false;
+            editPurposeCategoryBtn.hidden = true;
+            purposeCategoryChoice.disabled = true;
+            document.getElementById('reflectionDetailsEditor').hidden = true;
+            const detailsDisplay = document.getElementById('reflectionDetailsDisplay');
+            detailsDisplay.textContent = sessionData.reflection?.reflection_details || '気づきのメモはありません。';
+            detailsDisplay.hidden = false;
+          } else {
+            document.getElementById('reflectionEditNote').hidden = false;
+            completionMessage.textContent = '保存済みの内容を読み込みました。';
+          }
+        }
+
+        await restoreReflectionDraft();
+        // Hide loading, show reflection
+        loading.hidden = true;
+        reflectionContainer.hidden = false;
+      } catch (err) {
+        loading.hidden = true;
+        error.hidden = false;
+        if (document.body) document.body.dataset.uiState = 'view';
+        error.textContent = '記録を読み込めませんでした。';
+        const link = document.createElement('a');
+        link.href = returnUrl();
+        link.textContent = '前の画面に戻る';
+        error.append(' ', link);
+      }
+    }
+
+    let reflectionTimeline;
+    let reflectionPanel;
+
+    async function displaySessionReview(details) {
+      reflectionTimeline = window.OffTrackerReflectionAnalysis?.buildTimeline(details.session, details.events || []);
+      reflectionPanel = null;
+      try {
+        reflectionPanel = window.OffTrackerReflectionPanel?.mount(document.getElementById('reflectionAnalysis'), details.session, details.events || [], { timeline: reflectionTimeline });
+      } catch {
+        document.getElementById('reflectionAssessmentHeading').textContent = '参考分析を表示できませんでした';
+      }
+      activityFeedback = new Map((details.activity_feedback || []).map(item => [
+        JSON.stringify([item.activityType, item.label]),
+        { relation: item.relation, details: item.details, saveScope: 'once' }
+      ]));
+      document.getElementById('recordedFlowSection').hidden = Boolean(reflectionPanel && reflectionTimeline?.segments.length);
+      try {
+        const recordedModel = ReflectionFlow.build(details.session, details.events || [], reflectionTimeline);
+        ReflectionFlow.render(document.getElementById('recordedFlow'), recordedModel, document);
+        document.getElementById('recordedFlowHint').hidden = recordedModel.rows.length === 0;
+      } catch (error) {
+        document.getElementById('recordedFlowHint').hidden = true;
+        document.getElementById('recordedFlow').textContent = '行動の流れを表示できませんでした。行動記録から詳細を確認できます。メモは引き続き保存できます。';
+      }
+      const levelLabels = {
+        completed: '目的に沿って過ごせた', mostly_completed: 'ほぼ目的に沿って過ごせた',
+        partially_completed: '一部、目的に沿って過ごせた', minimal: '少し、目的に沿って過ごせた', not_completed: '今回は目的に沿って過ごせなかった'
+      };
+      const result = details.result;
+      currentSession = details.session;
+      if (result) {
+        const resultLabel = levelLabels[result.result_level] || result.result_level;
+        const notes = [result.result_description, result.what_wasnt_done].filter(Boolean).map(value => value.trim());
+        const uniqueNotes = [...new Set(notes)];
+        const description = uniqueNotes.length ? `\n補足：${uniqueNotes.join('\n')}` : '';
+        resultText.textContent = `${resultLabel}${description}`;
+      } else {
+        resultText.textContent = 'まだ入力されていません';
+      }
+
+      try {
+        const story = await window.__TAURI__.core.invoke('analyze_session_story', {
+          sessionId: details.session.id
+        });
+        reviewActivities = story.activities || [];
+        if (!reflectionPanel) renderFocusPointChoices();
+        if (!reflectionReadOnly && reviewActivities.length) await window.OffTrackerSurvey?.reviewShown(details.session.id);
+        else window.OffTrackerSurvey?.clearContext();
+      } catch (err) {
+        window.OffTrackerSurvey?.clearContext();
+        console.error('Failed to load session activity summary:', err);
+        reviewActivities = [];
+        if (!reflectionPanel) renderFocusPointChoices();
+      }
+    }
+
+    function renderSavedActivityContext() {
+      const items = [...activityFeedback.entries()].filter(([, value]) => value.details || value.relation);
+      document.getElementById('savedActivityContext').hidden = !items.length;
+      activityRelationList.replaceChildren();
+      activityRelationList.append(...items.map(([key, value]) => {
+        const [, name] = JSON.parse(key);
+        const entry = document.createElement('article');
+        entry.className = 'activity-review-card';
+        const heading = document.createElement('h4');
+        heading.textContent = name;
+        entry.append(heading);
+        if (value.details) {
+          const note = document.createElement('p');
+          note.textContent = value.details;
+          entry.append(note);
+        }
+        if (value.relation) {
+          const relation = document.createElement('p');
+          relation.textContent = '今回の目的との関係：' + relationLabel(value.relation);
+          entry.append(relation);
+        }
+        return entry;
+      }));
+    }
+
+    function classifyPurposeType(purpose) {
+      const text = String(purpose || '').trim().toLowerCase();
+      if (!text) return 'unknown';
+      const matches = [
+        ['leisure', /(楽し|娯楽|息抜|休憩|リラックス|気分転換)/],
+        ['admin', /(メール|返信|連絡|会議|打ち合わせ|予約|申請|手続き)/],
+        ['learning', /(勉強|学習|学ぶ|理解|練習|暗記|問題を解|教科書|復習)/],
+        ['task', /(課題|レポート|論文|提出|作成|執筆|書く|開発|実装|コーディング|完成|制作)/]
+      ].filter(([, pattern]) => pattern.test(text));
+      // Multiple or zero matches are ambiguous; don't let rule order decide intent.
+      return matches.length === 1 ? matches[0][0] : 'unknown';
+    }
+
+    function reflectionCandidateInput() {
+      const model = reflectionTimeline;
+      if (!model) return ReflectionCandidates.fromSession(sessionData.session, sessionData.events || []);
+      return {
+        duration: model.durationMs / 1000,
+        excluded: model.unplaced,
+        records: model.segments.map(row => ({
+          start: row.startOffsetMs / 1000, end: row.endOffsetMs / 1000, key: row.label, ids: [row.id],
+          identityKey: row.kind === 'record' ? JSON.stringify([row.application, row.label]) : null,
+          browser: row.browser, gap: row.kind === 'gap', seconds: (row.endOffsetMs - row.startOffsetMs) / 1000
+        }))
+      };
+    }
+
+    function renderFocusPointChoices() {
+      const input = reflectionCandidateInput();
+      const candidates = ReflectionCandidates.detect(input.records, input.duration);
+      const ending = ReflectionCandidates.endingBrowserSwitch(input.records.filter(row => !row.gap), input.duration);
+      if (ending) candidates.push({ ...ending, type: '終了前の切り替え' });
+      const priority = ['繰り返し利用', '終了前の切り替え', '切り替え', '合計利用時間'];
+      candidates.sort((a, b) => priority.indexOf(a.type) - priority.indexOf(b.type));
+      const candidate = candidates.find(item => !input.excluded || item.type === '合計利用時間');
+      focusPointSection.hidden = !candidate;
+      if (!candidate) return;
+      focusPointChoices.textContent = candidate.summary;
+      reflectionPanel?.highlight(candidate.transitions?.flatMap(item => item.ids || []) || candidate.rows.flatMap(row => row.ids || []));
+    }
+
+    function relationLabel(relation) {
+      const labels = {
+        mixed: '両方あった',
+        related: '関係していた',
+        possibly_related: '関連する可能性',
+        uncertain: '判断材料が不足',
+        possibly_unrelated: '目的外の可能性',
+        unrelated: '関係していなかった'
+      };
+      return labels[relation] || labels.uncertain;
+    }
+
+    function purposeCategoryLabel(category) {
+      const labels = {
+        leisure: '娯楽・楽しむ時間',
+        learning: '勉強・学習',
+        task: '課題・制作',
+        admin: '連絡・事務',
+        other: 'その他',
+        unknown: '未分類'
+      };
+      return labels[category] || labels.unknown;
+    }
+
+    function setPurposeCategory(category, manuallyChanged = false) {
+      purposeCategoryChoice.value = category;
+      purposeCategoryManuallyChanged = manuallyChanged;
+      updatePurposeCategoryLabel();
+    }
+
+    function updatePurposeCategoryLabel() {
+      const category = purposeCategoryChoice.value;
+      const classifier = globalThis.OffTrackerPurpose;
+      const mode = classifier ? classifier.label(classifier.mode(category)) : purposeCategoryLabel(category);
+      const tags = classifier ? classifier.tags(sessionData?.session?.purpose).map(tag => tag.label) : [];
+      purposeCategoryText.textContent = mode + (tags.length ? ' ／ 目的の自動タグ：' + tags.join('・') : '');
+    }
+
+    function restoreSavedReflection(reflection) {
+      if (reflection) reflectionDetails.value = reflection.reflection_details || '';
+    }
+
+    // Render only the sanitized Rust display state. This is deliberately not
+    // called until a provider passes the quality gate and is connected.
+    function displayHypothesisState(state) {
+      const fallbackMessage = '仮説候補を表示できませんでした。記録を確認して、振り返りを続けてください。';
+      const confidenceLabels = { low: '低め', medium: '中程度', high: '高め' };
+      hypothesesContainer.replaceChildren();
+
+      const showNoCandidates = () => {
+        const message = document.createElement('p');
+        message.className = 'hypothesis-empty';
+        message.textContent = fallbackMessage;
+        hypothesesContainer.appendChild(message);
+        hypothesisSection.hidden = false;
+      };
+
+      if (state?.status === 'no_candidates') {
+        showNoCandidates();
+        return;
+      }
+
+      const hypotheses = state?.hypotheses;
+      if (
+        state?.status !== 'candidates'
+        || !Array.isArray(hypotheses)
+        || hypotheses.length < 1
+        || hypotheses.length > 3
+        || hypotheses.some(item =>
+          !item
+          || typeof item.title !== 'string'
+          || typeof item.description !== 'string'
+          || !Array.isArray(item.evidence)
+          || item.evidence.some(fact => typeof fact !== 'string')
+          || !confidenceLabels[item.confidence]
+        )
+        || (state.coverage_message !== null && state.coverage_message !== undefined
+          && typeof state.coverage_message !== 'string')
+      ) {
+        showNoCandidates();
+        return;
+      }
+
+      if (state.coverage_message) {
+        const coverage = document.createElement('p');
+        coverage.className = 'hypothesis-empty';
+        coverage.textContent = state.coverage_message;
+        hypothesesContainer.appendChild(coverage);
+      }
+
+      hypotheses.forEach(hypothesis => {
+        const card = document.createElement('article');
+        card.className = 'hypothesis-card';
+        const title = document.createElement('h4');
+        title.textContent = hypothesis.title;
+        card.appendChild(title);
+
+        const description = document.createElement('p');
+        description.textContent = hypothesis.description;
+        card.appendChild(description);
+
+        const evidence = document.createElement('ul');
+        evidence.className = 'evidence';
+        hypothesis.evidence.forEach(fact => {
+          const item = document.createElement('li');
+          item.textContent = fact;
+          evidence.appendChild(item);
+        });
+        card.appendChild(evidence);
+
+        const confidence = document.createElement('p');
+        confidence.className = 'confidence';
+        confidence.textContent = `確信度: ${confidenceLabels[hypothesis.confidence]}`;
+        card.appendChild(confidence);
+        hypothesesContainer.appendChild(card);
+      });
+      hypothesisSection.hidden = false;
+    }
+
+    window.displayHypothesisState = displayHypothesisState;
+
+    // Select hypothesis
+    window.selectHypothesis = function(hypothesisId, feedback) {
+      selectedHypothesis = { id: hypothesisId, feedback };
+      console.log('Selected hypothesis:', selectedHypothesis);
+
+      // Update button styles
+      const buttons = document.querySelectorAll('.hypothesis-actions button');
+      buttons.forEach(btn => {
+        btn.classList.remove('selected');
+        if (btn.textContent === (feedback === 'agree' ? '近い' : feedback === 'partial' ? '少し違う' : '違う')) {
+          btn.classList.add('selected');
+        }
+      });
+    };
+
+    let draftWrites = Promise.resolve(true);
+    function writePrivateDraft(sessionId, draft) {
+      draftWrites = draftWrites.then(async () => {
+        try {
+          await window.__TAURI__.core.invoke('write_reflection_draft', { sessionId, draft });
+          return true;
+        } catch {
+          return false;
+        }
+      });
+      return draftWrites;
+    }
+
+    function clearLegacyDraft(sessionId) {
+      try { window.OffTrackerDraft?.clear(window.sessionStorage, sessionId); } catch {}
+    }
+
+    function clearReflectionDraft() {
+      const sessionId = sessionData?.session?.id;
+      if (!sessionId) return true;
+      clearLegacyDraft(sessionId);
+      return sessionData.protected_storage ? writePrivateDraft(sessionId, null) : true;
+    }
+    function syncExperimentOutcomeRadios(outcome) {
+      ['noticed_change', 'no_clear_change', 'not_sure'].forEach((value,index) => {
+        document.getElementById('experimentOutcomeRadio'+(index+1)).checked = value === outcome;
+      });
+    }
+    ['noticed_change', 'no_clear_change', 'not_sure'].forEach((value,index) => {
+      const radio=document.getElementById('experimentOutcomeRadio'+(index+1));
+      radio.addEventListener('change', () => {
+        if (!radio.checked || reflectionReadOnly) return;
+        document.getElementById('experimentOutcome').value=value;
+        syncExperimentOutcomeRadios(value);
+      });
+    });
+    function showExperimentOutcome(outcome) {
+      syncExperimentOutcomeRadios(outcome);
+      document.getElementById('experimentOutcomeEditor').hidden = reflectionReadOnly;
+      const display = document.getElementById('experimentOutcomeDisplay');
+      display.hidden = !reflectionReadOnly;
+      const labels = {
+        noticed_change: '変化があった',
+        no_clear_change: 'はっきりした変化はなかった',
+        not_sure: 'まだ判断できない'
+      };
+      display.textContent = labels[outcome] || '工夫の結果は未回答です。';
+    }
+    function keepReflectionDraft() {
+      if(!window.OffTrackerDraft)return false;
+      const draft = {
+        memo:reflectionDetails.value,next:document.getElementById('nextExperimentInput').value,
+        category:purposeCategoryChoice.value,categoryChanged:purposeCategoryManuallyChanged,
+        feedback:Array.from(activityFeedback.entries()),
+        experimentOutcome:document.getElementById('experimentOutcome').value,
+        feeling: document.getElementById('reflectionFeeling').value === feelingCategory(sessionData.result)
+          ? null : document.getElementById('reflectionFeeling').value
+      };
+      const sessionId = sessionData.session.id;
+      return sessionData.protected_storage
+        ? writePrivateDraft(sessionId, draft)
+        : window.OffTrackerDraft.write(window.sessionStorage, sessionId, draft);
+    }
+    async function restoreReflectionDraft() {
+      if(!window.OffTrackerDraft)return;
+      if(reflectionReadOnly)return;
+      const sessionId = sessionData.session.id;
+      let legacyDraft = null;
+      try { legacyDraft = window.OffTrackerDraft.read(window.sessionStorage, sessionId); } catch {}
+      let draft = legacyDraft;
+      if (sessionData.protected_storage) {
+        draft = await window.__TAURI__.core.invoke('read_reflection_draft', { sessionId });
+        if (legacyDraft && (draft || await writePrivateDraft(sessionId, legacyDraft))) {
+          clearLegacyDraft(sessionId);
+        }
+        draft ||= legacyDraft;
+      }
+      if(!draft)return;
+      if (['completed', 'partially_completed', 'not_completed'].includes(draft.feeling)) {
+        document.getElementById('reflectionFeeling').value = draft.feeling;
+        syncFeelingRadios(draft.feeling);
+      }
+      if(typeof draft.memo==='string')reflectionDetails.value=draft.memo;
+      if (typeof draft.next === 'string') {
+        document.getElementById('nextExperimentInput').value = draft.next;
+
+      }
+      if(typeof draft.experimentOutcome==='string'){document.getElementById('experimentOutcome').value=draft.experimentOutcome;syncExperimentOutcomeRadios(draft.experimentOutcome);}
+      if(['leisure','learning','task','admin','other','unknown'].includes(draft.category))setPurposeCategory(draft.category,Boolean(draft.categoryChanged));
+      if (Array.isArray(draft.feedback)) {
+        const restored = new Map();
+        for (const entry of draft.feedback) {
+          if (!Array.isArray(entry) || typeof entry[0] !== 'string' || typeof entry[1] !== 'object' || !entry[1]) break;
+          const [key, value] = entry;
+          let parts;
+          if (key.startsWith('[')) {
+            try { parts = JSON.parse(key); } catch { break; }
+          } else {
+            const split = key.indexOf('::');
+            if (split > 0) parts = [key.slice(0, split), key.slice(split + 2)];
+          }
+          if (!Array.isArray(parts) || parts.length !== 2 || !parts.every(part => typeof part === 'string' && part)) break;
+          restored.set(JSON.stringify(parts), value);
+        }
+        if (restored.size === draft.feedback.length) {
+          activityFeedback = restored;
+          renderSavedActivityContext();
+        }
+      }
+    }
+
+    function feelingRadioIds() { return { completed: 'feelingRadioCompleted', partially_completed: 'feelingRadioPartial', not_completed: 'feelingRadioNot' }; }
+    function syncFeelingRadios(value) {
+      for (const [level, id] of Object.entries(feelingRadioIds())) {
+        document.getElementById(id).checked = value === level;
+      }
+      const legacy = document.getElementById('feelingRadioLegacy');
+      const isLegacy = Boolean(value) && !Object.hasOwn(feelingRadioIds(), value);
+      legacy.checked = isLegacy;
+      document.getElementById('feelingRadioLegacyLabel').hidden = !isLegacy;
+      document.getElementById('feelingRadioLegacyText').textContent = document.getElementById('reflectionFeelingLegacy').textContent;
+    }
+    for (const [level, id] of Object.entries(feelingRadioIds())) {
+      document.getElementById(id).addEventListener('change', () => {
+        if (!document.getElementById(id).checked || reflectionReadOnly) return;
+        document.getElementById('reflectionFeeling').value = level;
+        syncFeelingRadios(level);
+      });
+    }
+
+    function feelingCategory(result) {
+      return result?.result_level || '';
+    }
+
+    function setFeeling(result) {
+      document.getElementById('reflectionFeelingEditor').hidden = reflectionReadOnly;
+      const value = feelingCategory(result);
+      const legacy = document.getElementById('reflectionFeelingLegacy');
+      legacy.hidden = !value || ['completed', 'partially_completed', 'not_completed'].includes(value);
+      legacy.value = legacy.hidden ? '' : value;
+      legacy.textContent = ({mostly_completed: 'ほぼ目的に沿って過ごせた', minimal: '少し、目的に沿って過ごせた'})[value] || value;
+      document.getElementById('reflectionFeelingEmpty').hidden = Boolean(value);
+      document.getElementById('reflectionFeeling').value = value;
+      syncFeelingRadios(value);
+    }
+
+    function bundleContent(reflection, items = []) {
+      return {
+        deviationReason: reflection?.deviation_reason || '',
+        reflectionDetails: reflection?.reflection_details || null,
+        purposeCategoryOverride: reflection?.purpose_category_override || null,
+        nextExperiment: reflection?.next_experiment || '',
+        experimentReflection: reflection?.experiment_reflection || null,
+        items: items.map(({ activityType, label, relation, details }) => ({
+          activityType, label, relation: relation || '', details: details || null
+        })).sort((a, b) => JSON.stringify(a).localeCompare(JSON.stringify(b)))
+      };
+    }
+
+    function sameContent(a, b) { return JSON.stringify(a) === JSON.stringify(b); }
+
+    async function readCompletedSession(sessionId) {
+      const saved = await window.__TAURI__.core.invoke('get_session', { sessionId });
+      if (saved?.session?.id !== sessionId || saved.session.status !== 'completed') throw new Error('Completed session is unavailable');
+      return saved;
+    }
+
+    async function writeAndConfirm(command, args, matches) {
+      try { await window.__TAURI__.core.invoke(command, args); }
+      catch { /* A failed reply may follow a successful commit. */ }
+      const confirmed = await readCompletedSession(args.sessionId);
+      if (!matches(confirmed)) throw new Error('Save could not be confirmed');
+      return confirmed;
+    }
+
+    async function submitReflection() {
+      if (completeBtn.disabled || reflectionReadOnly) return;
+      const original = bundleContent(sessionData.reflection, sessionData.activity_feedback);
+      const preserveText = (value, saved) => value === (saved || '') ? saved : value.trim();
+      const reflectionDetailsValue = preserveText(reflectionDetails.value, original.reflectionDetails);
+      const originalItems = new Map(original.items.map(item => [JSON.stringify([item.activityType, item.label]), item]));
+      const items = Array.from(activityFeedback, ([key, value]) => {
+        const [activityType, label] = JSON.parse(key);
+        return { activityType, label, relation: value.relation, details: preserveText(value.details || '', originalItems.get(key)?.details) };
+      }).filter(item => item.relation || item.details || originalItems.has(JSON.stringify([item.activityType, item.label])));
+      const bundle = bundleContent({
+        deviation_reason: original.deviationReason,
+        reflection_details: reflectionDetailsValue,
+        purpose_category_override: purposeCategoryManuallyChanged ? purposeCategoryChoice.value : null,
+        next_experiment: preserveText(document.getElementById('nextExperimentInput').value, original.nextExperiment),
+        experiment_reflection: document.getElementById('experimentReview').hidden
+          ? original.experimentReflection : document.getElementById('experimentOutcome').value
+      }, items);
+      const oldResult = sessionData.result || null;
+      const feeling = document.getElementById('reflectionFeeling').value;
+      const resultChanged = ['completed', 'partially_completed', 'not_completed'].includes(feeling) && feeling !== feelingCategory(oldResult);
+      const bundleChanged = !sameContent(bundle, original);
+      deviationReasonError.textContent = '';
+      if (!resultChanged && !bundleChanged) {
+        await clearReflectionDraft();
+        finishReflection();
+        return;
+      }
+
+      const actionButtons = [completeBtn, backBtn, document.getElementById('cancelReflectionBtn')];
+      actionButtons.forEach(button => { button.disabled = true; });
+      // Freeze the submitted snapshot until read-back confirmation finishes.
+      const editorControls = Array.from(document.querySelectorAll('#reflectionContainer input, #reflectionContainer textarea, #reflectionContainer select'));
+      const priorDisabled = editorControls.map(control => control.disabled);
+      editorControls.forEach(control => { control.disabled = true; });
+      const saveStatus = document.getElementById('reflectionSaveStatus');
+      saveStatus.textContent = '振り返りを保存・確認中です…';
+      const savingSessionId = sessionData.session.id;
+      const sameBundle = (state, expected) => sameContent(bundleContent(state.reflection, state.activity_feedback), expected);
+      const conflictMessage = '別の画面で記録が変更されました。入力は保持されています。保存済みの内容を確認してください。';
+      try {
+        let fresh = await readCompletedSession(savingSessionId);
+        const actualDurationMinutes = oldResult?.actual_duration_minutes ??
+          Math.max(0, Math.round((Date.parse(fresh.session.end_time) - Date.parse(fresh.session.start_time)) / 60000) || 0);
+        const resultDescription = oldResult?.result_description || '';
+        const whatWasntDone = oldResult?.what_wasnt_done ?? null;
+        const matchesResult = state => state.result?.result_level === feeling &&
+          (state.result.result_description || '') === resultDescription &&
+          state.result.actual_duration_minutes === actualDurationMinutes &&
+          (state.result.what_wasnt_done ?? null) === whatWasntDone;
+        if (fresh.session.start_time !== sessionData.session.start_time || fresh.session.end_time !== sessionData.session.end_time ||
+            (!sameContent(fresh.result || null, oldResult) && !(resultChanged && matchesResult(fresh))) ||
+            (!sameBundle(fresh, original) && !(bundleChanged && sameBundle(fresh, bundle)))) {
+          deviationReasonError.textContent = conflictMessage;
+          return;
+        }
+        if (resultChanged) {
+          fresh = matchesResult(fresh) ? fresh : await writeAndConfirm('save_result', {
+            sessionId: savingSessionId, resultLevel: feeling, resultDescription, actualDurationMinutes, whatWasntDone
+          }, matchesResult);
+          sessionData.result = fresh.result;
+          resultText.textContent = document.getElementById('reflectionFeeling').selectedOptions?.[0]?.textContent || '実感を保存しました';
+        }
+        if (!bundleChanged) {
+          await clearReflectionDraft();
+          finishReflection();
+          return;
+        }
+        if (!sameBundle(fresh, original) && !sameBundle(fresh, bundle)) {
+          deviationReasonError.textContent = conflictMessage;
+          return;
+        }
+        if (!sameBundle(fresh, bundle)) {
+          const surveyContextKey = reviewActivities.length ? await window.OffTrackerSurvey?.prepareSave(savingSessionId) : null;
+          fresh = await writeAndConfirm('save_reflection_bundle', {
+            surveyContextKey: surveyContextKey || null, sessionId: savingSessionId, ...bundle
+          }, saved => Boolean(saved.reflection) && sameBundle(saved, bundle));
+        }
+        await clearReflectionDraft();
+        reflectionReadOnly = true;
+        if (!(await window.OffTrackerSurvey?.completed())) {
+          finishReflection();
+          return;
+        }
+        if (document.body) document.body.dataset.uiState = 'finished';
+        document.getElementById('reflectionActionNote').hidden = true;
+        document.getElementById('cancelReflectionBtn').hidden = true;
+        backBtn.hidden = true;
+        completeBtn.hidden = true;
+        completionMessage.hidden = false;
+        completionMessage.textContent = '振り返りを保存しました。';
+        const exit = document.getElementById('homeBtn');
+        exit.hidden = false;
+        exit.textContent = reflectionParams().get('mode') === 'edit' ? '記録の詳細に戻る' : 'ホームに戻る';
+      } catch (err) {
+        deviationReasonError.textContent = '保存結果を確認できませんでした。入力は保持されています。もう一度お試しください。';
+      } finally {
+        actionButtons.forEach(button => { button.disabled = false; });
+        editorControls.forEach((control, index) => { control.disabled = priorDisabled[index] || reflectionReadOnly; });
+        saveStatus.textContent = '';
+      }
+    }
+
+    // Initialize on load
+    init();
+  </script>
+<script src="recording-close.js"></script><script src="app-ui.js"></script>
+</body>
+</html>
+
