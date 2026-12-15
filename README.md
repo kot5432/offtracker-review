@@ -28,3 +28,14 @@ OffTracker は Windows PC 上の作業の流れを可視化し、利用者自身
 - Store公開版とのソース対応、完全なビルド手順、第三者環境での再現性は、検証結果が記録されるまで未確認として扱います。
 - 実データ、暗号鍵、認証情報、非公開の運用資料は公開しません。
 - ソースの閲覧可能性は、再配布・改変の許諾を意味しません。適用されるライセンスは個別に確認してください。
+
+## 審査員向けソース案内
+
+現在掲載しているソースは部分公開です。2026-12-15に保存ソースの対応ファイルとGit blob SHAを照合し、READMEを除く掲載ソース・テスト全16件の一致を確認しました。基準は2026-12-11のStore向け保存ソース（594924c）です。配信MSIXとの独立したバイナリ照合ではありません。
+
+- [記録処理](desktop/src-tauri/src/tracker.rs)・[前面ウィンドウ](desktop/src-tauri/src/window.rs)・[イベントモデル](desktop/src-tauri/src/models/event.rs)
+- [振り返り画面](desktop/ui/reflection.html)・[分析処理](desktop/ui/review/reflection-analysis.js)・[候補生成](desktop/ui/review/reflection-candidates.js)
+- [傾向画面](desktop/ui/trends.html)・[集計処理](desktop/ui/review/trends-metrics.js)
+- [振り返りテスト](desktop/ui/reflection-analysis.test.js)・[傾向テスト](desktop/ui/trends-metrics.test.js)
+
+この部分公開リポジトリ単独でのアプリビルドやテスト実行は保証しません。今回の照合ではテストを再実行していません。実際のアプリの確認には上記Store版をご利用ください。
